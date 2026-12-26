@@ -92,13 +92,6 @@ const WISHLIST = {
       "author": "Нассим Николас Талеб"
     },
     {
-      "id": "g52",
-      "cat": "c1",
-      "title": "The Secret History (на английском)",
-      "tag": "Художка · EN",
-      "author": "Donna Tartt"
-    },
-    {
       "id": "g53",
       "cat": "c1",
       "title": "Blood Meridian (на английском)",
