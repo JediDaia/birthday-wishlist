@@ -92,6 +92,34 @@ const WISHLIST = {
       "author": "Нассим Николас Талеб"
     },
     {
+      "id": "g52",
+      "cat": "c1",
+      "title": "The Secret History (на английском)",
+      "tag": "Художка · EN",
+      "author": "Donna Tartt"
+    },
+    {
+      "id": "g53",
+      "cat": "c1",
+      "title": "Blood Meridian (на английском)",
+      "tag": "Художка · EN",
+      "author": "Cormac McCarthy"
+    },
+    {
+      "id": "g54",
+      "cat": "c1",
+      "title": "The Creative Act: A Way of Being (на английском)",
+      "tag": "Нонфикшн · EN",
+      "author": "Rick Rubin"
+    },
+    {
+      "id": "g55",
+      "cat": "c1",
+      "title": "Alchemy (на английском)",
+      "tag": "Нонфикшн · EN",
+      "author": "Rory Sutherland"
+    },
+    {
       "id": "g15",
       "cat": "c2",
       "title": "Красивое издание «Медитаций» Марка Аврелия",
