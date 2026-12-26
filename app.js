@@ -48,127 +48,114 @@
     });
   }
 
-  function card(item, index) {
-    const r = S.get(item.id);
-    const mine = S.isMine(item.id);
-    const st = S.status();
-    const c = el('article', 'card' + (r ? ' reserved' : '') + (mine ? ' mine' : ''));
-    c.dataset.id = item.id;
+  const thumbs = new Map();
+  function thumbnail(item) {
+    if (thumbs.has(item.id)) return thumbs.get(item.id);
+    const button=el('button','thumb');
+    button.type='button';
+    button.setAttribute('aria-label','Посмотреть фото: '+item.title);
+    const img=el('img');
+    img.src='./img/'+item.id+'.jpg';
+    img.alt=item.title;
+    img.width=80; img.height=80;
+    img.decoding='async';
+    button.append(img);
+    button.addEventListener('click',()=>{
+      const wrap=el('div','preview');
+      const title=el('h2','',item.title);title.id='dialog-title';
+      const big=el('img');big.src=img.src;big.alt=item.title;
+      wrap.append(big,title);
+      openDialog(wrap);
+    });
+    thumbs.set(item.id,button);
+    return button;
+  }
 
-    const top = el('div','card-top');
-    const meta = el('div','card-meta');
-    meta.append(el('span','number',String(index+1).padStart(2,'0')));
-    meta.append(el('span','tag' + (item.author ? ' book-tag' : ''),item.tag));
-    const badge = el('span','badge' + (r ? ' taken' : ''), r ? 'Забито' : (st.online || hasCached ? 'Свободно' : '…'));
-    top.append(meta,badge);
-    c.append(top);
+  function card(item) {
+    const r=S.get(item.id);
+    const mine=S.isMine(item.id);
+    const st=S.status();
+    const c=el('article','card'+(r?' reserved':'')+(mine?' mine':''));
+    c.dataset.id=item.id;
+    c.append(thumbnail(item));
 
-    const body = el('div','card-body');
+    const body=el('div','card-body');
     body.append(el('h3','',item.title));
-    if (item.author) body.append(el('p','author',item.author));
+    if(item.author || item.tag==='Книги'){
+      const meta=el('div','card-meta');
+      if(item.author)meta.append(el('span','author',item.author));
+      meta.append(el('span','tag',item.tag));
+      body.append(meta);
+    }
+    if(r){
+      body.append(el('div','reserved-by',(r.name?'Забил(а): '+r.name:'Забито тайно')+(mine?' · ваша бронь':'')));
+    }
     c.append(body);
 
-    const bottom = el('div','card-bottom');
-    if (r) {
-      const info = el('div','reservation-info');
-      info.append(el('span','reserved-by',r.name ? 'Забил(а): ' + r.name : 'Забито тайно'));
-      if (mine) info.append(el('span','mine-label','Ваша бронь'));
-      const cancel = el('button','cancel-link','Снять бронь');
-      cancel.type = 'button';
-      cancel.dataset.action = 'cancel';
+    const actions=el('div','card-actions');
+    if(r){
+      actions.append(el('span','badge taken','Забито'));
+      const cancel=el('button','cancel-link','Снять');
+      cancel.type='button';cancel.dataset.action='cancel';
+      cancel.setAttribute('aria-label','Снять бронь: '+item.title);
       cancel.addEventListener('click',()=>openCancel(item));
-      bottom.append(info,cancel);
-    } else {
-      const b = el('button','reserve');
-      b.type = 'button';
-      b.dataset.action = 'reserve';
-      b.append(el('span','','Забить подарок'),el('span','arrow','↗'));
-      b.disabled = !st.writable;
+      actions.append(cancel);
+    }else{
+      const b=el('button','reserve','Занять');
+      b.type='button';b.dataset.action='reserve';
+      b.setAttribute('aria-label','Занять: '+item.title);
+      b.disabled=!st.writable;
       b.addEventListener('click',()=>openReserve(item));
-      bottom.append(b);
+      actions.append(b);
     }
-    c.append(bottom);
+    c.append(actions);
     return c;
   }
 
-  let hasCached = false;
-  function render() {
-    const st = S.status();
-    if (st.online) hasCached = true;
-    const total = WISHLIST.items.length;
-    const taken = WISHLIST.items.filter(i => S.get(i.id)).length;
-    if (taken) hasCached = true;
-    $('#stat-total').textContent = total;
-    $('#stat-free').textContent = hasCached ? total-taken : '—';
-    $('#stat-taken').textContent = hasCached ? taken : '—';
+  let hasCached=false;
+  function render(){
+    const st=S.status();
+    if(st.online)hasCached=true;
+    const total=WISHLIST.items.length;
+    const taken=WISHLIST.items.filter(i=>S.get(i.id)).length;
+    if(taken)hasCached=true;
+    $('#counter').textContent=hasCached?'свободно '+(total-taken)+' из '+total:'всего '+total;
 
-    const sync = $('#sync');
-    sync.className = 'sync ' + (st.online ? (st.writable ? 'online' : 'limited') : (Date.now()-startedAt < 6000 ? '' : 'offline'));
-    $('#sync-text').textContent = st.online
-      ? (st.writable ? 'Синхронизировано' : 'Ограниченная связь')
-      : (Date.now()-startedAt < 6000 ? 'Подключаемся…' : 'Нет связи');
+    const notice=$('#notice');
+    if(!st.writable && (st.online || Date.now()-startedAt>=6000)){
+      notice.hidden=false;
+      notice.textContent='Нет стабильной связи. Показаны последние известные статусы; бронирование станет доступно после восстановления соединения.';
+    }else notice.hidden=true;
 
-    const notice = $('#notice');
-    if (!st.writable && (st.online || Date.now()-startedAt >= 6000)) {
-      notice.hidden = false;
-      notice.textContent = 'Связь с общим хранилищем нестабильна. Показаны последние известные статусы; бронирование станет доступно после восстановления соединения.';
-    } else notice.hidden = true;
+    const active=document.activeElement;
+    const focusCard=active && active.closest ? active.closest('.card') : null;
+    const focusId=focusCard?focusCard.dataset.id:null;
+    const focusAction=focusCard?active.dataset.action:null;
 
-    const active = document.activeElement;
-    const focusCard = active && active.closest ? active.closest('.card') : null;
-    const focusId = focusCard ? focusCard.dataset.id : null;
-    const focusAction = focusCard ? active.dataset.action : null;
-
-    const root = $('#catalog');
-    const frag = document.createDocumentFragment();
-    let visible = 0;
-    WISHLIST.categories.forEach((c,ci) => {
-      if (category !== 'all' && category !== c.id) return;
-      const all = WISHLIST.items.filter(i=>i.cat===c.id);
-      const list = all.filter(i=>!hideTaken || !S.get(i.id));
-      if (!list.length) return;
-      const section = el('section','category');
-      section.dataset.category = c.id;
-      const head = el('div','category-head');
-      const left = el('div','category-title');
-      left.append(el('span','category-index','0'+(ci+1)));
-      const titles = el('div');
-      titles.append(el('p','category-price',c.id==='c4' ? 'Без ограничений' : c.label));
-      titles.append(el('h2','',c.title));
-      left.append(titles);
-      const right = el('div','category-aside');
-      right.append(el('p','',c.desc));
-      right.append(el('span','category-count',all.length+' '+plural(all.length,['подарок','подарка','подарков'])));
-      head.append(left,right);
-      section.append(head);
-
-      const groups = c.id === 'c1'
-        ? [{label:null,items:list.filter(i=>!i.author)},{label:'С книжной полки',items:list.filter(i=>i.author)}]
-        : [{label:null,items:list}];
-      groups.forEach(g => {
-        if (!g.items.length) return;
-        if (g.label) {
-          const sub = el('div','subsection');
-          sub.append(el('h3','',g.label),el('span','','Художка и нонфикшн · до 2 000 ₽'));
-          section.append(sub);
-        }
-        const grid = el('div','grid');
-        g.items.forEach(i=>grid.append(card(i,WISHLIST.items.indexOf(i))));
-        section.append(grid);
-      });
-      visible += list.length;
+    const root=$('#catalog');
+    const frag=document.createDocumentFragment();
+    let visible=0;
+    WISHLIST.categories.forEach(c=>{
+      if(category!=='all' && category!==c.id)return;
+      const list=WISHLIST.items.filter(i=>i.cat===c.id && (!hideTaken || !S.get(i.id)));
+      if(!list.length)return;
+      const section=el('section','category');
+      section.dataset.category=c.id;
+      section.append(el('h2','',c.label));
+      const rows=el('div','list');
+      list.forEach(i=>rows.append(card(i)));
+      section.append(rows);
+      visible+=list.length;
       frag.append(section);
     });
-    if (!visible) {
-      const empty = el('div','empty');
-      empty.append(el('h2','','Здесь все подарки уже забиты.'),el('p','','Посмотрите другие категории или покажите занятые подарки.'));
-      frag.append(empty);
+    if(!visible){
+      frag.append(el('div','empty','Здесь все подарки уже забиты.'));
     }
     root.replaceChildren(frag);
-    if (focusId && !dialog.open) {
-      const next = [...root.querySelectorAll('.card')].find(c=>c.dataset.id===focusId);
-      const btn = next && next.querySelector('button');
-      if (btn && !btn.disabled) btn.focus({preventScroll:true});
+    if(focusId && !dialog.open){
+      const next=[...root.querySelectorAll('.card')].find(c=>c.dataset.id===focusId);
+      const btn=next && (focusAction ? next.querySelector('[data-action="'+focusAction+'"]') : next.querySelector('.thumb'));
+      if(btn && !btn.disabled)btn.focus({preventScroll:true});
     }
   }
 
@@ -229,7 +216,7 @@
     const pin=pinInput();
     form.append(field('Код для отмены брони',pin,'Четыре цифры — чтобы снять бронь с другого устройства. В этом браузере код не понадобится.'));
     const error=el('p','form-error'); error.setAttribute('role','alert'); error.hidden=true;
-    const submit=el('button','primary','Забить подарок'); submit.type='submit';
+    const submit=el('button','primary','Занять'); submit.type='submit';
     form.append(error,submit);
 
     form.addEventListener('submit',async e=>{
@@ -321,19 +308,6 @@
     }
   });
   $('#hide-taken').addEventListener('change',e=>{hideTaken=e.target.checked;render();});
-  $('#share').addEventListener('click',async()=>{
-    const url=location.href.split('#')[0];
-    try{
-      if(navigator.share){await navigator.share({title:document.title,url});return;}
-      await navigator.clipboard.writeText(url);
-      toast('Ссылка скопирована.');
-    }catch(e){
-      if(e.name==='AbortError')return;
-      try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована.');}
-      catch(_){window.prompt('Скопируйте ссылку на вишлист',url);}
-    }
-  });
-
   renderFilters();
   S.subscribe(render);
   render();

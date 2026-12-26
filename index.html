@@ -3,94 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#211f1b">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Вишлист Евгения ко дню рождения. Выберите подарок и забронируйте его — можно анонимно.">
-  <title>Вишлист Евгения к ДР</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23211f1b'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='42' font-family='serif' fill='%23d8b77e'%3EЕ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css">
+  <meta name="description" content="Вишлист Евгения ко дню рождения.">
+  <title>Вишлист к ДР</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🎁%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css?v=2">
   <script src="./nostr.js" defer></script>
-  <script src="./data.js" defer></script>
+  <script src="./data.js?v=2" defer></script>
   <script src="./storage.js" defer></script>
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=2" defer></script>
 </head>
 <body>
-  <header class="hero">
-    <div class="wrap">
-      <div class="topline">
-        <a class="brand" href="./"><span class="monogram">Е</span><span>ЕВГЕНИЙ <i>/</i> ДЕНЬ РОЖДЕНИЯ</span></a>
-        <button class="share" id="share" type="button">Поделиться <span aria-hidden="true">↗</span></button>
+  <div class="wrap">
+    <header class="header">
+      <div class="heading">
+        <h1>Вишлист к ДР</h1>
+        <span id="counter" class="counter">всего 51</span>
       </div>
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow"><span></span> Небольшой список больших и маленьких желаний</p>
-          <h1>Вишлист Евгения<br><em>к ДР</em><span class="period">.</span></h1>
-          <p class="intro">Спасибо, что хотите меня порадовать! Выберите то, что откликается, и нажмите «Забить подарок» — остальные сразу увидят, что он занят. Можно не указывать имя: пусть подарок останется сюрпризом.</p>
-          <a class="hero-link" href="#gifts">Выбрать подарок <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 420 420" fill="none">
-            <circle cx="210" cy="210" r="190" stroke="currentColor" stroke-opacity=".18"/>
-            <circle cx="210" cy="210" r="153" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 7"/>
-            <path d="M95 355V184a115 115 0 0 1 230 0v171" stroke="currentColor" stroke-opacity=".55"/>
-            <path d="M111 355V184a99 99 0 0 1 198 0v171" stroke="currentColor" stroke-opacity=".2"/>
-            <path d="M65 355h290" stroke="currentColor" stroke-opacity=".55"/>
-            <g transform="rotate(-8 210 250)">
-              <rect x="137" y="222" width="151" height="126" fill="#b9945c"/>
-              <path d="M288 222l25-17v126l-25 17z" fill="#8e6e40"/>
-              <path d="M137 222l25-17h151l-25 17z" fill="#d8b985"/>
-              <rect x="128" y="202" width="169" height="34" fill="#d5b580"/>
-              <path d="M297 202l24-17v34l-24 17z" fill="#a78350"/>
-              <path d="M128 202l24-17h169l-24 17z" fill="#e6cda5"/>
-              <path d="M199 236h27v112h-27z" fill="#302b23"/>
-              <path d="M199 202h27v34h-27z" fill="#302b23"/>
-              <path d="M199 202l24-17h27l-24 17z" fill="#494033"/>
-              <path d="M224 193c-48-3-65-25-51-39 17-16 43 15 51 39Zm0 0c5-43 29-61 43-47 17 17-10 39-43 47Z" stroke="#e6cda5" stroke-width="2.5"/>
-              <path d="M224 193c-18 8-29 15-35 8" stroke="#e6cda5" stroke-width="2"/>
-            </g>
-            <path d="M210 39v28m-14-14h28M210 39l-4 14 4 14 4-14-4-14Z" fill="#d8b77e" stroke="#d8b77e"/>
-            <path d="M354 112v20m-10-10h20M62 264v16m-8-8h16M339 294v12m-6-6h12" stroke="#d8b77e"/>
-            <circle cx="76" cy="143" r="3" fill="#d8b77e"/>
-            <circle cx="365" cy="211" r="2.5" fill="#d8b77e"/>
-          </svg>
-          <div class="art-caption">Лучший подарок — внимание.</div>
-        </div>
-      </div>
-      <div class="hero-bottom"><span>01 — 04 &nbsp; / &nbsp; Четыре категории</span><span>Без регистрации. С возможностью сохранить сюрприз.</span></div>
-    </div>
-  </header>
-
-  <main class="wrap" id="gifts">
-    <section class="overview" aria-label="Статистика подарков">
-      <div class="stats">
-        <div class="stat"><strong id="stat-total">0</strong><span>всего подарков</span></div>
-        <div class="stat"><strong id="stat-free">—</strong><span>свободно</span></div>
-        <div class="stat"><strong id="stat-taken">—</strong><span>уже забито</span></div>
-      </div>
-      <div class="sync-wrap">
-        <div id="sync" class="sync" role="status"><span class="dot"></span><span id="sync-text">Подключаемся…</span></div>
-        <p>Статусы обновляются автоматически</p>
-      </div>
-    </section>
-
-    <div id="notice" class="notice" hidden></div>
-
-    <nav class="toolbar" aria-label="Фильтры подарков">
-      <div class="filters" id="filters"></div>
-      <label class="toggle"><input type="checkbox" id="hide-taken"><span class="switch" aria-hidden="true"></span><span>Скрыть занятые</span></label>
-    </nav>
-
-    <div id="catalog"></div>
-    <noscript><p>Для просмотра вишлиста и бронирования подарков включите JavaScript.</p></noscript>
-
-    <aside class="how">
-      <div><p class="eyebrow">Если передумали</p><h2>Бронь можно снять.</h2></div>
-      <p>В этом браузере ваша бронь запомнится автоматически. Если хотите снять её с другого устройства, задайте при бронировании код из четырёх цифр. А если хочется подарить что-то не из списка — я тоже буду очень рад.</p>
-    </aside>
-  </main>
-
-  <footer class="wrap footer"><span>Вишлист Евгения к ДР</span><span>Главное — разделить этот день вместе.</span><a href="./">Наверх ↑</a></footer>
-
+      <nav class="toolbar" aria-label="Фильтры подарков">
+        <div class="filters" id="filters"></div>
+        <label class="toggle"><input type="checkbox" id="hide-taken"><span>Скрыть занятые</span></label>
+      </nav>
+    </header>
+    <main id="gifts">
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="catalog"></div>
+      <noscript><p>Для просмотра вишлиста включите JavaScript.</p></noscript>
+    </main>
+  </div>
   <dialog id="dialog" aria-labelledby="dialog-title">
     <div class="dialog-inner">
       <button type="button" class="close" id="close-dialog" aria-label="Закрыть">×</button>
