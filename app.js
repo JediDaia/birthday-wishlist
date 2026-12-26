@@ -81,6 +81,11 @@
 
     const body=el('div','card-body');
     body.append(el('h3','',item.title));
+    if(item.url){
+      const a=el('a','item-link','Посмотреть модель ↗');
+      a.href=item.url; a.target='_blank'; a.rel='noopener noreferrer';
+      body.append(a);
+    }
     if(item.author || item.tag==='Книги'){
       const meta=el('div','card-meta');
       if(item.author)meta.append(el('span','author',item.author));

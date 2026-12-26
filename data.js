@@ -222,6 +222,13 @@ const WISHLIST = {
       "tag": "Искусство"
     },
     {
+      "id": "g56",
+      "cat": "c3",
+      "title": "Чёрные низкие ретро-кроссовки",
+      "tag": "Гардероб",
+      "url": "https://valmontimode.com/fi/products/men-s-retro-panel-lace-up-low-top-sneakers?variant=62049809564035"
+    },
+    {
       "id": "g32",
       "cat": "c4",
       "title": "Солнцезащитные очки Persol 714 Steve McQueen",
@@ -339,6 +346,12 @@ const WISHLIST = {
       "id": "g51",
       "cat": "c4",
       "title": "Набор для игры в гольф и членство в клубе",
+      "tag": "Впечатления"
+    },
+    {
+      "id": "g57",
+      "cat": "c4",
+      "title": "Поездка в Японию",
       "tag": "Впечатления"
     }
   ]
